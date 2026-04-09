@@ -1,0 +1,6 @@
+START=start the dumbo
+HELP=i cant do shit
+GEN=generate smth ig
+GENERATE=generate smth ig
+AI=its an llm but ok
+
