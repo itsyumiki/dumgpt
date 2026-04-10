@@ -1,6 +1,7 @@
 from telethon import functions, types
 from datetime import datetime
 import os
+import asyncio
 
 # register bot commands from commands.txt on bot launch
 async def registercommands(bot):
@@ -25,14 +26,17 @@ async def registercommands(bot):
     print("Registered bot commands.")
 
 # send bot startup message to log channel
-async def logstart(bot, log_channel_id):
+async def logstart(bot, log_channel_id, typing_delay):
     try:
         now = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
         msg = (
             "**#STARTED**\n"
             f"**Time:** `{now}`\n"
         )
-        await bot.send_message(log_channel_id, msg)
+        async with bot.action(log_channel_id, 'typing'):
+            await bot.send_message(log_channel_id, msg)
+        await asyncio.sleep(typing_delay)
+        await bot.action(log_channel_id, 'cancel')
         print("Startup message has been sent.")
     except Exception as e:
         print(f"Failed to send startup message: {e}")
