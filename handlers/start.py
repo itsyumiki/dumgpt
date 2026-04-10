@@ -1,7 +1,7 @@
 from telethon import events
 
 def register(bot):
-    @bot.on(events.NewMessage(pattern='/start'))
+    @bot.on(events.NewMessage(pattern=r"^/start(\s|$)"))
     async def start_handler(event):
         # if in pms
         if event.is_private:
@@ -23,3 +23,11 @@ f"""
 uhmmm what the fuck are you doing
 """,
 parse_mode="markdown")
+
+    @bot.on(events.NewMessage(pattern=r"^/start@DumGPTbot(\s|$)"))
+    async def start_handler(event):
+        await event.reply("someone has called me, too bad im eepy rn")
+
+    @bot.on(events.NewMessage(pattern=r"^/start@dumgptbot(\s|$)"))
+    async def start_handler(event):
+        await event.reply("some smartfuck wrote the whole command manually, congrats")
