@@ -22,7 +22,7 @@ async def registercommands(bot):
         lang_code='en',
         commands=commands
     ))
-    print("Registered bot commands."
+    print("Registered bot commands.")
 
 # send bot startup message to log channel
 async def logstart(bot, log_channel_id):
