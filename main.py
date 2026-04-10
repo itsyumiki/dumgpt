@@ -35,7 +35,7 @@ for filename in os.listdir("handlers"):
         module_name = filename[:-3]  # removes the .py
         module = importlib.import_module(f"handlers.{module_name}")
         if hasattr(module, "register"):
-            module.register(bot)
+            module.register(bot, log_channel_id, sudo_users)
             print(f"Loaded handler: {module_name}")
 
 if __name__ == '__main__':
