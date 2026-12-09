@@ -1,7 +1,7 @@
 from telethon import events
 import asyncio
 
-def register(bot, log_channel_id=None, sudo_users=None):
+async def register(bot, data):
     @bot.on(events.ChatAction)
     async def addchat_handler(event):
         bot_me = await bot.get_me()

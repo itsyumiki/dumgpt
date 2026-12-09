@@ -10,23 +10,9 @@ services:
       - .:/app/
     environment:
       - TZ=UTC
+      - MODEL_THREADS=3
     env_file:
-      - .env
-
-  ollama:
-    image: ollama/ollama:latest
-    container_name: ollama-api
-    restart: unless-stopped
-    volumes:
-      - ./ollama:/root/.ollama
-    environment:
-      - OLLAMA_HOST=0.0.0.0
-      - OLLAMA_NUM_PARALLEL=2
-      - OLLAMA_MAX_LOADED_MODELS=1
-      - OLLAMA_KEEP_ALIVE=5m
-      - OLLAMA_NUM_THREAD=3
-#    ports:
-#      - 11434:11434
+      - ./config/.env
     deploy:
       resources:
         limits:
