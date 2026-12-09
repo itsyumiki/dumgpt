@@ -1,9 +1,10 @@
 services:
   dumgpt:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: dumgpt:latest
+    # prebuilt multi-arch (amd64 + arm64) image from the CI, see .github/workflows/docker.yml
+    # latest = newest release (version in pyproject.toml), edge = latest commit on main.
+    # Pin another one with DUMGPT_TAG in a .env next to this file. To build locally instead:
+    #   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+    image: ghcr.io/itsyumiki/dumgpt:${DUMGPT_TAG:-latest}
     container_name: dumgpt
     restart: unless-stopped
     network_mode: bridge

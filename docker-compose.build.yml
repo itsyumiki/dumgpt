@@ -1,0 +1,9 @@
+# Build the image from this checkout instead of pulling the release:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+services:
+  dumgpt:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # own name, so a local build never shadows the ghcr one
+    image: dumgpt:local

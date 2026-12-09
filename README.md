@@ -23,27 +23,33 @@ The bot starts right away, `/gen` says it's still waking up until the model is r
 ## Running
 
 ### Docker (recommended)
+Compose pulls the prebuilt multi-arch (amd64 + arm64) image from GHCR, there's nothing to build:
 ```
 cp config/.env.example config/.env   # fill in BOT_TOKEN, API_ID, API_HASH, SUDO_USERS, LOG_CHANNEL_ID
-docker compose up -d --build
+docker compose up -d
 docker compose logs -f
 ```
-`config/` and `data/` are mounted into the container, so editing `config/.env`, `starters.txt` etc and restarting
-(`docker compose restart`) is enough, no rebuild needed. The session, the downloaded model and the logs persist in `data/`.
-`DATA_FOLDER` is forced to `/app/data` inside the container. Code changes need `docker compose up -d --build`.
-The container runs as `1000:1000` by default, so `data/` has to be writable by that uid (`chown -R 1000:1000 data`). To run as someone else (root, or whoever owns the folder) set `PUID`/`PGID`, inline or in a `.env` next to `docker-compose.yml`: `PUID=$(id -u) PGID=$(id -g) docker compose up -d`. No rebuild needed for that.
+Update to the newest release with `docker compose pull && docker compose up -d`.
 
-### Prebuilt images
-Every push to `main` builds a multi-arch (amd64 + arm64) image and pushes it to GHCR (see `.github/workflows/docker.yml`):
+`config/` and `data/` are mounted into the container, so editing `config/.env`, `starters.txt` etc and `docker compose restart` is enough. The session, the downloaded model and the logs persist in `data/`. `DATA_FOLDER` is forced to `/app/data` inside the container.
+
+The container runs as `1000:1000` by default, so `data/` has to be writable by that uid (`chown -R 1000:1000 data`). To run as someone else (root, or whoever owns the folder) set `PUID`/`PGID`, inline or in a `.env` next to `docker-compose.yml`: `PUID=$(id -u) PGID=$(id -g) docker compose up -d`.
+
+Build it yourself instead (to test local changes):
+```
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+```
+
+### Releases and image tags
+Every push to `main` builds the image and pushes it to GHCR (see `.github/workflows/docker.yml`):
 
 | tag | what |
 |---|---|
 | `edge`, `sha-<commit>` | latest commit on `main` |
 | `X.Y.Z`, `X.Y`, `latest` | the version in `pyproject.toml` |
 
-Bumping `version` in `pyproject.toml` and pushing to `main` cuts a release: a `vX.Y.Z` git tag, a GitHub release and the versioned image tags. Pushes that don't change the version only update `edge`. PRs just test-build.
+Bumping `version` in `pyproject.toml` and pushing to `main` cuts a release: a `vX.Y.Z` git tag, a GitHub release and the versioned image tags. Pushes that don't change the version only update `edge` (`latest` stays on the last release). PRs just test-build. Use another tag with `DUMGPT_TAG=edge` in a `.env` next to `docker-compose.yml`. Plain docker works too:
 ```
-docker pull ghcr.io/itsyumiki/dumgpt:latest
 docker run -d --name dumgpt --restart unless-stopped \
   -v "$PWD/config:/app/config" -v "$PWD/data:/app/data" \
   ghcr.io/itsyumiki/dumgpt:latest
