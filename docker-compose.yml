@@ -3,16 +3,23 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        # only matters on linux hosts where your uid isn't 1000: PUID=$(id -u) PGID=$(id -g) docker compose up -d --build
+        PUID: ${PUID:-1000}
+        PGID: ${PGID:-1000}
+    image: dumgpt:latest
     container_name: dumgpt
     restart: unless-stopped
-#     user: "1000:1000"
+    init: true
     volumes:
-      - .:/app/
+      # config/.env (and commands.txt, starters.txt) live here, main.py reads .env from it
+      - ./config:/app/config
+      # telethon session, downloaded model, logs
+      - ./data:/app/data
     environment:
       - TZ=UTC
-      - MODEL_THREADS=3
-    env_file:
-      - ./config/.env
+      # always the mounted data dir, no matter what DATA_FOLDER says in .env
+      - DATA_FOLDER=/app/data
     deploy:
       resources:
         limits:

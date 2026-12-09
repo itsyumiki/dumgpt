@@ -1,0 +1,16 @@
+# secrets + runtime state never go into the image (they're mounted instead)
+config/.env
+data/
+# dev junk
+.venv/
+.git/
+.gitignore
+legacy/
+**/__pycache__/
+*.pyc
+.DS_Store
+uv.lock
+.python-version
+Dockerfile
+docker-compose.yml
+.dockerignore

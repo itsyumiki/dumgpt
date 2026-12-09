@@ -21,8 +21,19 @@ The bot starts right away, `/gen` says it's still waking up until the model is r
 - `legacy/` - old experiments and Modelfiles, not used by the bot (gitignored)
 
 ## Running
+
+### Docker (recommended)
+```
+cp config/.env.example config/.env   # fill in BOT_TOKEN, API_ID, API_HASH, SUDO_USERS, LOG_CHANNEL_ID
+docker compose up -d --build
+docker compose logs -f
+```
+`config/` and `data/` are mounted into the container, so editing `config/.env`, `starters.txt` etc and restarting
+(`docker compose restart`) is enough, no rebuild needed. The session, the downloaded model and the logs persist in `data/`.
+`DATA_FOLDER` is forced to `/app/data` inside the container. Code changes need `docker compose up -d --build`.
+On a linux host where your uid isn't 1000: `PUID=$(id -u) PGID=$(id -g) docker compose up -d --build`.
+
+### Without docker
 ```
 uv sync && uv run main.py
-# or
-docker compose up -d
 ```
