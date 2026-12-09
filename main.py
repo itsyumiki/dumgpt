@@ -6,6 +6,10 @@ import importlib
 import asyncio
 import os
 
+# python 3.14 stopped creating an event loop implicitly, and telethon grabs one
+# when the client gets created (and for bot.start()), so make one up front
+asyncio.set_event_loop(asyncio.new_event_loop())
+
 # Project layout:
 #   config/  -> .env, commands.txt, starters.txt, agony.txt
 #   data/    -> telethon session, downloaded model, bot.log, etc (gitignored)

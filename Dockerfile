@@ -1,7 +1,5 @@
-FROM python:3.11-slim
-
-# uv, pinned to the same version that wrote uv.lock
-COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /uvx /bin/
+# uv + python 3.14 in one image (debian trixie). Bump both numbers together with the uv in uv.lock.
+FROM ghcr.io/astral-sh/uv:0.13.9-python3.14-trixie-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
