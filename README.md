@@ -31,7 +31,7 @@ docker compose logs -f
 `config/` and `data/` are mounted into the container, so editing `config/.env`, `starters.txt` etc and restarting
 (`docker compose restart`) is enough, no rebuild needed. The session, the downloaded model and the logs persist in `data/`.
 `DATA_FOLDER` is forced to `/app/data` inside the container. Code changes need `docker compose up -d --build`.
-On a linux host where your uid isn't 1000: `PUID=$(id -u) PGID=$(id -g) docker compose up -d --build`.
+The container runs as `1000:1000` by default, so `data/` has to be writable by that uid (`chown -R 1000:1000 data`). To run as someone else (root, or whoever owns the folder) set `PUID`/`PGID`, inline or in a `.env` next to `docker-compose.yml`: `PUID=$(id -u) PGID=$(id -g) docker compose up -d`. No rebuild needed for that.
 
 ### Prebuilt images
 Every push to `main` builds a multi-arch (amd64 + arm64) image and pushes it to GHCR (see `.github/workflows/docker.yml`):

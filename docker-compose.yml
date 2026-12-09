@@ -3,15 +3,15 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      args:
-        # only matters on linux hosts where your uid isn't 1000: PUID=$(id -u) PGID=$(id -g) docker compose up -d --build
-        PUID: ${PUID:-1000}
-        PGID: ${PGID:-1000}
     image: dumgpt:latest
     container_name: dumgpt
     restart: unless-stopped
     network_mode: bridge
     init: true
+    # Runs as this uid:gid, and the bot has to be able to write to ./data (session, model, logs).
+    # Default 1000:1000 -> chown -R 1000:1000 data. Or match your own user / root instead with
+    # PUID/PGID, inline or in a .env next to this file, e.g. PUID=0 PGID=0. No rebuild needed.
+    user: "${PUID:-1000}:${PGID:-1000}"
     volumes:
       # config/.env (and commands.txt, starters.txt) live here, main.py reads .env from it
       - ./config:/app/config
