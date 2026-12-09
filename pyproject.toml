@@ -1,7 +1,7 @@
 [project]
-name = "DumGPT"
+name = "dumgpt"
 version = "0.1.0"
-description = "hes just a dumgpt who just yaps"
+description = "a dum telegram bot that uses gpt2 to generate random sentences"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -13,3 +13,13 @@ dependencies = [
     "torch>=2.4",
     "transformers>=4.45",
 ]
+
+# torch: use the cpu-only wheels on linux (docker). The default linux wheel pulls in ~2GB of CUDA libs.
+# macOS/windows keep using PyPI.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

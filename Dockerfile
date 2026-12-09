@@ -1,18 +1,22 @@
 FROM python:3.11-slim
 
+# uv, pinned to the same version that wrote uv.lock
+COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /uvx /bin/
+
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PIP_NO_CACHE_DIR=1
+    UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    PATH="/opt/venv/bin:$PATH"
 
 WORKDIR /app
 
-# Install dependencies first so this layer stays cached until pyproject.toml changes.
-# Deps are read straight from pyproject.toml, the project itself isn't pip-installed.
-# cpu-only torch: the default linux wheel drags in ~2GB of CUDA libs we can't use.
-COPY pyproject.toml ./
-RUN python -c "import tomllib; print('\n'.join(tomllib.load(open('pyproject.toml','rb'))['project']['dependencies']))" > /tmp/requirements.txt \
- && pip install --extra-index-url https://download.pytorch.org/whl/cpu -r /tmp/requirements.txt \
- && rm /tmp/requirements.txt
+# Install dependencies exactly as pinned in uv.lock (cached until pyproject.toml/uv.lock change).
+# torch comes from the cpu-only index on linux, see [tool.uv.sources] in pyproject.toml,
+# so no ~2GB of CUDA libs. The venv lives outside /app so the mounts can't hide it.
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project --no-cache
 
 # Run as a non-root user so files written into the mounted data/ aren't root-owned.
 # Match your host user with PUID/PGID if it isn't 1000 (see docker-compose.yml).
