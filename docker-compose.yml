@@ -10,6 +10,7 @@ services:
     image: dumgpt:latest
     container_name: dumgpt
     restart: unless-stopped
+    network_mode: bridge
     init: true
     volumes:
       # config/.env (and commands.txt, starters.txt) live here, main.py reads .env from it
@@ -20,7 +21,3 @@ services:
       - TZ=UTC
       # always the mounted data dir, no matter what DATA_FOLDER says in .env
       - DATA_FOLDER=/app/data
-    deploy:
-      resources:
-        limits:
-          cpus: "3.0"
