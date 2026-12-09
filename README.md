@@ -33,6 +33,22 @@ docker compose logs -f
 `DATA_FOLDER` is forced to `/app/data` inside the container. Code changes need `docker compose up -d --build`.
 On a linux host where your uid isn't 1000: `PUID=$(id -u) PGID=$(id -g) docker compose up -d --build`.
 
+### Prebuilt images
+Every push to `main` builds a multi-arch (amd64 + arm64) image and pushes it to GHCR (see `.github/workflows/docker.yml`):
+
+| tag | what |
+|---|---|
+| `edge`, `sha-<commit>` | latest commit on `main` |
+| `X.Y.Z`, `X.Y`, `latest` | the version in `pyproject.toml` |
+
+Bumping `version` in `pyproject.toml` and pushing to `main` cuts a release: a `vX.Y.Z` git tag, a GitHub release and the versioned image tags. Pushes that don't change the version only update `edge`. PRs just test-build.
+```
+docker pull ghcr.io/itsyumiki/dumgpt:latest
+docker run -d --name dumgpt --restart unless-stopped \
+  -v "$PWD/config:/app/config" -v "$PWD/data:/app/data" \
+  ghcr.io/itsyumiki/dumgpt:latest
+```
+
 ### Without docker
 ```
 uv sync && uv run main.py
