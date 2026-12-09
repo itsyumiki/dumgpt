@@ -1,6 +1,6 @@
 [project]
 name = "dumgpt"
-version = "0.1.0"
+version = "0.1.1"
 description = "a dum telegram bot that uses gpt2 to generate random sentences"
 readme = "README.md"
 requires-python = ">=3.11"
